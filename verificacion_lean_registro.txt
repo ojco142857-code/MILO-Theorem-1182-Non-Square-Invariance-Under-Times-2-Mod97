@@ -1,0 +1,16 @@
+=== REGISTRO DE COMPILACION LEAN 4.36.0 + MATHLIB ===
+Paquete: 187_Teorema_1182_No_2_Mul_Nsq_97
+Fecha: 2026-12-30 (America/Bogota)
+Toolchain: leanprover/lean4:v4.36.0
+Modo: serie (LEAN_NUM_THREADS=1, -j 1, LEAN_ACTIVOS: 0)
+
+Salida exacta de compilacion:
+=== 187_Teorema_1182_No_2_Mul_Nsq_97 ===
+Teorema1182No2MulNsq97_EXIT_1=0
+'Teorema1182No2MulNsq97Verificado.teorema_1182_no_2_mul_nsq_97' depends on axioms: [propext, Quot.sound]
+'Teorema1182No2MulNsq97Verificado.motor1_raiz_cuadrada_de_dos_mod97' depends on axioms: [propext, Quot.sound]
+'Teorema1182No2MulNsq97Verificado.motor2_equivalencia_bicondicional_mod97' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Teorema1182No2MulNsq97Verificado.motor3_contraste_mod61' depends on axioms: [propext, Quot.sound]
+'Teorema1182No2MulNsq97Verificado.motor4_testigo_no_residuo_n5' depends on axioms: [propext, Quot.sound]
+'Teorema1182No2MulNsq97Verificado.teorema_maestro_1182' depends on axioms: [propext, Classical.choice, Quot.sound]
+Teorema1182No2MulNsq97_EXIT_2=0

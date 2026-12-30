@@ -1,0 +1,205 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,url}
+
+\setlength{\hoffset}{0cm}
+\setlength{\voffset}{0cm}
+\setlength{\oddsidemargin}{-0.04cm}
+\setlength{\evensidemargin}{-0.04cm}
+\setlength{\textwidth}{16cm}
+\setlength{\topmargin}{-0.04cm}
+\setlength{\headheight}{0cm}
+\setlength{\headsep}{0cm}
+\setlength{\textheight}{24.7cm}
+\setlength{\footskip}{1cm}
+\setlength{\emergencystretch}{3em}
+\def\UrlBreaks{\do\/\do\_\do\.\do\-}
+
+\newcommand{\tablacaption}[1]{\par\medskip\noindent\textbf{#1}\par\smallskip}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries Demostraci\'on completa del Teorema \#1182 de MILO (\texttt{no\_2\_mul\_nsq\_97})}\\[0.5em]
+{\large Invariancia de no cuadrados bajo $\times 2$ en $\mathbb{Z}/97\mathbb{Z}$, equivalencia bicondicional y contraste con $\mathbb{Z}/61\mathbb{Z}$}\\[0.8em]
+{\normalsize Guillermo Antonio Rojas Avil\'es}\\
+{\small MILO, Honda, Tolima, Colombia \quad --- \quad \url{https://cuadradosmagicos3x3.com/}}\\
+{\small 30 de diciembre de 2026}
+\end{center}
+
+\section{Introducci\'on y alcance del resultado}
+
+Este documento desarrolla la demostraci\'on paso a paso, autocontenida y verificada en Lean 4.36.0 + Mathlib del Teorema \#1182 del \'Indice Maestro de MILO (\path{no_2_mul_nsq_97}), procedente de \path{FORMAL_N3/EscaleraSuperiorYMod289_61_8_83.lean} (l\'ineas 70--82), dentro de la investigaci\'on sobre cuadrados m\'agicos $3\times 3$ de nueve cuadrados perfectos estrictamente positivos ($+z^2 > 0$, $z \in \Z_{>0}$), distintos y primitivos con las ocho sumas m\'agicas iguales.
+
+\medskip
+\noindent\textbf{Enunciado completo del Teorema \#1182 y motores estructurales.}
+\begin{enumerate}
+\item \textbf{(Teorema \#1182, \path{no_2_mul_nsq_97})} Para todo $n \in \Z/97\Z$, $\neg\,\mathrm{IsSquare}(n) \implies \neg\,\mathrm{IsSquare}(2n)$.
+\item \textbf{(Motor 1)} Caracterizaci\'on expl\'icita de $2$ como residuo cuadr\'atico mod $97$: $97 \equiv 1 \pmod 8$, $14^2 = 2$, $83^2 = 2$, $14 \cdot 7 = 1$ y $7^2 \cdot 2 = 1$ en $\Z/97\Z$.
+\item \textbf{(Motor 2)} Equivalencia bicondicional exacta: $\forall n \in \Z/97\Z,\; \mathrm{IsSquare}(2n) \iff \mathrm{IsSquare}(n)$.
+\item \textbf{(Motor 3)} Contraste con $p = 61 \equiv 5 \pmod 8$: $2^{30} = -1 \neq 1$ en $\Z/61\Z$ ($2$ no es cuadrado mod $61$).
+\item \textbf{(Motor 4)} Testigo expl\'icito de no residuo en $\Z/97\Z$ ($n = 5$): $5^{48} = -1$, $10^{48} = -1$ y $2^{48} = 1$.
+\end{enumerate}
+
+\medskip
+\noindent\textbf{Delimitaci\'on honesta del alcance.}
+La demostraci\'on certifica incondicionalmente la invariancia del car\'acter cuadr\'atico bajo multiplicaci\'on por $2$ en $\Z/97\Z$ y su contraste con $\Z/61\Z$. No cierra por s\'i sola la Secci\'on 8.83 completa, el cierre global de $N_3$ ni el problema $9/9$ para $\omega(E) \ge 4$.
+
+\section{Paso 1: Ra\'ices cuadradas de $2$ e inverso cuadrado $7^2 \cdot 2 = 1$ en $\mathbb{Z}/97\mathbb{Z}$ (Motor 1)}
+
+Comprobamos directamente en aritm\'etica entera exacta que $97 = 12 \cdot 8 + 1 \equiv 1 \pmod 8$ y calculamos los cuadrados de $14$ y $83 = 97 - 14$, as\'i como el inverso $7 = 14^{-1}$ en $\Z/97\Z$:
+\begin{align*}
+14^2 &= 196 = 2 \cdot 97 + 2 \equiv 2 \pmod{97},\\
+83^2 &= 6{,}889 = 71 \cdot 97 + 2 \equiv 2 \pmod{97},\\
+14 \cdot 7 &= 98 = 1 \cdot 97 + 1 \equiv 1 \pmod{97},\\
+7^2 \cdot 2 &= 49 \cdot 2 = 98 = 1 \cdot 97 + 1 \equiv 1 \pmod{97}.
+\end{align*}
+Esta cu\'adruple igualdad certifica el Motor 1 (\path{motor1_raiz_cuadrada_de_dos_mod97}) de manera puramente finita (\texttt{decide}) sin invocar ning\'un teorema general de reciprocidad cuadr\'atica.
+
+\section{Paso 2: Demostraci\'on constructiva del Teorema \#1182 (\texttt{no\_2\_mul\_nsq\_97})}
+
+Sea $n \in \Z/97\Z$ tal que $\neg\,\mathrm{IsSquare}(n)$, y supongamos por reducci\'on al absurdo que $\mathrm{IsSquare}(2n)$. Por definici\'on existe $y \in \Z/97\Z$ tal que $2n = y \cdot y$. Proponemos el testigo expl\'icito $x = 7y \in \Z/97\Z$ y calculamos usando $7^2 \cdot 2 = 1$ del Paso~1:
+\begin{align*}
+n &= 1 \cdot n\\
+  &= (7 \cdot 7 \cdot 2) \cdot n\\
+  &= (7 \cdot 7) \cdot (2n)\\
+  &= (7 \cdot 7) \cdot (y \cdot y)\\
+  &= (7y) \cdot (7y).
+\end{align*}
+Esto demuestra $\mathrm{IsSquare}(n)$, contradiciendo la hip\'otesis $\neg\,\mathrm{IsSquare}(n)$. En consecuencia $\neg\,\mathrm{IsSquare}(2n)$, certificando el Teorema \#1182 con solo los axiomas \texttt{[propext, Quot.sound]} (sin \texttt{Classical.choice} ni \texttt{field\_simp}).
+
+\section{Paso 3: Equivalencia bicondicional $\mathrm{IsSquare}(2n) \iff \mathrm{IsSquare}(n)$ (Motor 2)}
+
+Probamos ambas direcciones para un $n \in \Z/97\Z$ arbitrario:
+\begin{itemize}
+\item ($\Rightarrow$) Si $\mathrm{IsSquare}(2n)$, supongamos $\neg\,\mathrm{IsSquare}(n)$; entonces el Paso~2 (Teorema \#1182) implica $\neg\,\mathrm{IsSquare}(2n)$, contradicci\'on. Por tanto $\mathrm{IsSquare}(n)$.
+\item ($\Leftarrow$) Si $\mathrm{IsSquare}(n)$, existe $x \in \Z/97\Z$ con $n = x \cdot x$. Usando $14 \cdot 14 = 2$ del Paso~1, obtenemos directamente
+\[
+2n = 2(x \cdot x) = (14 \cdot 14)(x \cdot x) = (14x)(14x),
+\]
+exhibiendo la ra\'iz cuadrada expl\'icita $14x$ de $2n$.
+\end{itemize}
+Queda as\'i certificada la equivalencia exacta del Motor 2 (en Lean 4: \path{motor2_equivalencia_bicondicional_mod97}). Obs\'ervese que la aplicaci\'on $x \mapsto 14x$ y su inversa $y \mapsto 7y$ establecen una biyecci\'on expl\'icita entre las ra\'ices cuadradas de $n$ y las ra\'ices cuadradas de $2n$ en $\Z/97\Z$.
+
+\section{Paso 4: Contraste con $\mathbb{Z}/61\mathbb{Z}$ y testigo $n = 5$ en $\mathbb{Z}/97\mathbb{Z}$ (Motores 3 y 4)}
+
+Para mostrar que la propiedad depende estrictamente de $p \equiv \pm 1 \pmod 8$, evaluamos el criterio de Euler sobre $p = 61 = 7 \cdot 8 + 5 \equiv 5 \pmod 8$ (Motor 3):
+\begin{align*}
+2^6 &= 64 \equiv 3 \pmod{61},\\
+2^{12} &\equiv 9, \quad 2^{24} \equiv 81 \equiv 20, \quad 2^{30} = 2^{24} \cdot 2^6 \equiv 20 \cdot 3 = 60 \equiv -1 \pmod{61}.
+\end{align*}
+Como $2^{30} \equiv -1 \neq 1 \pmod{61}$, $2$ es un no residuo en $\mathbb{F}_{61}$ y el an\'alogo del Teorema \#1182 falla en $\Z/61\Z$: tomando $n = 2$, $\neg\,\mathrm{IsSquare}(2)$ pero $\mathrm{IsSquare}(2 \cdot 2) = \mathrm{IsSquare}(2^2)$.
+
+En contraste, para el testigo $n = 5 \in \Z/97\Z$ (Motor 4), el criterio de Euler con exponente $(97 - 1)/2 = 48$ entrega $5^{48} \equiv -1 \pmod{97}$, $2^{48} \equiv 1 \pmod{97}$ y $10^{48} = 2^{48} \cdot 5^{48} \equiv -1 \pmod{97}$, verificando que ni $5$ ni $2 \cdot 5 = 10$ son cuadrados m\'odulo $97$. La Tabla~1 contrasta ambos cuerpos finitos.
+
+\begin{center}
+\tablacaption{Tabla 1: Contraste estructural entre $\mathbb{F}_{97}$ ($97 \equiv 1 \pmod 8$) y $\mathbb{F}_{61}$ ($61 \equiv 5 \pmod 8$).}
+{\small\setlength{\tabcolsep}{3pt}
+\begin{tabular}{rrrrrl}
+\hline
+Primo $p$ & $p \bmod 8$ & $(p-1)/2$ & $2^{(p-1)/2}$ & $\left(\frac{2}{p}\right)$ & Efecto de $n \mapsto 2n$ en $\mathbb{F}_p^\times$ \\
+\hline
+\textbf{97} & \textbf{1} & \textbf{48} & \textbf{$+1$} & \textbf{$+1$} & \textbf{Preserva cuadrados y no cuadrados (\#1182)} \\
+61 & 5 & 30 & $-1$ & $-1$ & Invierte el car\'acter (testigo $n = 2$) \\
+\hline
+\end{tabular}}
+\end{center}
+
+\section{Paso 5: Estructura del grupo $\mathbb{F}_{97}^\times$ y aplicaci\'on en la Secci\'on 8.83}
+
+El grupo multiplicativo $\mathbb{F}_{97}^\times$ es c\'iclico de orden $96 = 2^5 \cdot 3$, generado precisamente por $g = 5$ (puesto que $5^{48} \equiv -1 \pmod{97}$ y $5^{32} \equiv 35 \neq 1 \pmod{97}$). En t\'erminos de logaritmos discretos en base $5$, el subgrupo $Q_{97}$ de los $48$ residuos cuadr\'aticos corresponde a los exponentes pares, mientras que el conjunto $N_{97}$ de los $48$ no residuos corresponde a los exponentes impares. Como $2 = 14^2 \in Q_{97}$ tiene logaritmo discreto par ($2 \equiv 5^{34} \pmod{97}$), multiplicar cualquier $n = 5^k$ por $2$ desplaza el exponente a $k + 34 \equiv k \pmod 2$, preservando exactamente la paridad.
+
+En \path{FORMAL_N3/EscaleraSuperiorYMod289_61_8_83.lean}, esta propiedad es crucial al reducir ecuaciones de la forma $2 M^2 = n \pmod{97}$ o $M^2 = 2n \pmod{97}$: basta saber que $n \in N_{97}$ para descartar instant\'aneamente tanto $n$ como $2n$ sin necesidad de recomputar tablas de residuos cuadr\'aticos. La Tabla~2 enumera la clasificaci\'on de los diez primeros residuos no nulos de $\Z/97\Z$ verificada en SymPy.
+
+\begin{center}
+\tablacaption{Tabla 2: Auditor\'ia en SymPy del car\'acter cuadr\'atico de $n$ y $2n$ para $1 \le n \le 10$ en $\mathbb{F}_{97}$.}
+{\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{rrrr|rrrr}
+\hline
+$n$ & $\left(\frac{n}{97}\right)$ & $2n$ & $\left(\frac{2n}{97}\right)$ & $n$ & $\left(\frac{n}{97}\right)$ & $2n$ & $\left(\frac{2n}{97}\right)$ \\
+\hline
+1 & $+1$ &  2 & $+1$ &  6 & $+1$ & 12 & $+1$ \\
+2 & $+1$ &  4 & $+1$ &  7 & $-1$ & 14 & $-1$ \\
+3 & $+1$ &  6 & $+1$ &  8 & $+1$ & 16 & $+1$ \\
+4 & $+1$ &  8 & $+1$ &  9 & $+1$ & 18 & $+1$ \\
+\textbf{5} & \textbf{$-1$} & \textbf{10} & \textbf{$-1$} & \textbf{10} & \textbf{$-1$} & \textbf{20} & \textbf{$-1$} \\
+\hline
+\end{tabular}}
+\end{center}
+
+\section{Paso 6: Correspondencia formal en Lean 4.36.0 y alcance honesto}
+
+El paquete formal consta del extracto puro y del m\'odulo verificado detallados en la Tabla~3, compilados en serie en Lean 4.36.0 + Mathlib (\texttt{EXIT\_CODE = 0}, \texttt{0 sorry}, \texttt{0 sorryAx}, sin \texttt{native\_decide}).
+
+\begin{center}
+\tablacaption{Tabla 3: Correspondencia formal y axiomas certificados (\texttt{\#print axioms}) en Lean 4.36.0.}
+{\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{p{5.5cm}p{5.4cm}p{4.1cm}}
+\hline
+Declaraci\'on Lean 4 & Rol en la demostraci\'on & Axiomas \\
+\hline
+\path{teorema_1182_no_2_mul_nsq_97} & Paso 2: Teorema \#1182 & \texttt{[propext, Quot.sound]} \\
+\path{motor1_raiz_cuadrada_de_dos_mod97} & Paso 1: $14^2 = 83^2 = 2$, $7^2\cdot 2 = 1$ & \texttt{[propext, Quot.sound]} \\
+\path{motor2_equivalencia_bicondicional_mod97} & Paso 3: $\square(2n) \iff \square n$ & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\path{motor3_contraste_mod61} & Paso 4: contraste $61 \equiv 5\,(8)$ & \texttt{[propext, Quot.sound]} \\
+\path{motor4_testigo_no_residuo_n5} & Paso 4: testigo $n=5$ ($10^{48}=-1$) & \texttt{[propext, Quot.sound]} \\
+\path{teorema_maestro_1182} & Conjunci\'on maestra certificada & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\hline
+\end{tabular}}
+\end{center}
+
+\noindent\textbf{Cierre honesto.}
+Queda completamente demostrado y certificado en Lean 4.36.0 + Mathlib y SymPy el Teorema \#1182 (\path{no_2_mul_nsq_97}) junto con sus cuatro motores estructurales: las ra\'ices cuadradas de $2$ y el inverso cuadrado $7^2 \cdot 2 = 1$ en $\Z/97\Z$ (Motor 1), la equivalencia bicondicional $\mathrm{IsSquare}(2n) \iff \mathrm{IsSquare}(n)$ (Motor 2), el contraste con el primo $61 \equiv 5 \pmod 8$ donde $2^{30} \equiv -1$ (Motor 3) y el testigo expl\'icito $n = 5$ con $5^{48} \equiv 10^{48} \equiv -1 \pmod{97}$ (Motor 4).
+
+Desde el punto de vista de la reproducibilidad formal en MILO, ambos m\'odulos compilan en serie (\texttt{LEAN\_NUM\_THREADS=1}, \texttt{-j 1}) usando \'unicamente los imports focalizados \path{Mathlib.Data.ZMod.Basic} y \path{Mathlib.Tactic.Ring}, evitando cualquier dependencia de \texttt{field\_simp}, con \texttt{EXIT\_CODE = 0}, \texttt{0 sorry}, \texttt{0 sorryAx}, sin \texttt{native\_decide} y sin \texttt{Classical.choice} en el Teorema \#1182 ni en los Motores 1, 3 y 4.
+
+Asimismo, la auditor\'ia en SymPy confirm\'o de forma exhaustiva sobre los $96$ elementos no nulos de $\mathbb{F}_{97}^\times$ que exactamente $48$ son cuadrados y $48$ son no cuadrados, y que el mapa $n \mapsto 2n$ preserva sin excepci\'on el s\'imbolo de Legendre $\left(\frac{2n}{97}\right) = \left(\frac{n}{97}\right)$, mientras que sobre $\mathbb{F}_{61}^\times$ lo invierte en todos los $60$ elementos no nulos.
+
+En s\'intesis, los seis teoremas certificados en este paquete establecen un cierre autocontenido del mecanismo de propagaci\'on de no cuadrados bajo $\times 2$ en $\Z/97\Z$:
+\begin{enumerate}
+\item El Motor 1 exhibe de forma constructiva las ra\'ices cuadradas $14$ y $83$ de $2$ y el inverso $7$ con $7^2 \cdot 2 = 1$.
+\item El Teorema \#1182 y el Motor 2 convierten esa identidad finita en la invariancia universal $\mathrm{IsSquare}(2n) \iff \mathrm{IsSquare}(n)$ para todo $n \in \Z/97\Z$.
+\item Los Motores 3 y 4 delimitan exactamente la frontera aritm\'etica ($97 \equiv 1 \pmod 8$ frente a $61 \equiv 5 \pmod 8$) y exhiben el testigo no residuo $n = 5 \mapsto 2n = 10$.
+\end{enumerate}
+
+Conviene notar igualmente la verificaci\'on aritm\'etica directa del generador $g = 5$ en $\mathbb{F}_{97}^\times$ y del car\'acter de $2$: como $96 = 2^5 \cdot 3$, los divisores propios maximales de $96$ son $48 = 96/2$ y $32 = 96/3$. En $\Z/97\Z$:
+\begin{align*}
+5^{48} &\equiv 96 \equiv -1 \neq 1 \pmod{97}, \qquad 5^{32} \equiv 35 \neq 1 \pmod{97},\\
+2^{48} &= (14^2)^{48} = 14^{96} \equiv 1 \pmod{97}, \qquad 10^{48} = 2^{48} \cdot 5^{48} \equiv 1 \cdot (-1) = -1 \pmod{97}.
+\end{align*}
+De este modo queda comprobado tanto por inverso cuadrado directo ($7^2 \cdot 2 = 1$) como por el criterio de Euler ($a^{48} \bmod 97$) que multiplicar por $2$ en $\Z/97\Z$ conserva invariantes todos los no residuos cuadr\'aticos.
+
+Para completar la referencia comparativa del Motor 3, la Tabla~4 muestra el comportamiento de los seis primeros primos pitag\'oricos frente a la segunda ley suplementaria $\left(\frac{2}{p}\right) = (-1)^{(p^2-1)/8}$, situando exactamente a $p = 97$ y $p = 61$:
+
+\begin{center}
+\tablacaption{Tabla 4: Clasificaci\'on de los primos pitag\'oricos $p \equiv 1 \pmod 4$ seg\'un $p \bmod 8$ y efecto de $\times 2$.}
+{\small\setlength{\tabcolsep}{5pt}
+\begin{tabular}{rrrrl}
+\hline
+Primo $p$ & $p \bmod 8$ & $\left(\frac{2}{p}\right)$ & $\sqrt{2} \bmod p$ & Efecto de $n \mapsto 2n$ \\
+\hline
+5  & 5 & $-1$ & No existe & Invierte car\'acter cuadr\'atico \\
+13 & 5 & $-1$ & No existe & Invierte car\'acter cuadr\'atico \\
+17 & 1 & $+1$ & $\pm 6$   & Preserva cuadrados y no cuadrados \\
+41 & 1 & $+1$ & $\pm 17$  & Preserva cuadrados y no cuadrados \\
+\textbf{61} & \textbf{5} & \textbf{$-1$} & \textbf{No existe} & \textbf{Invierte car\'acter (Motor 3)} \\
+\textbf{97} & \textbf{1} & \textbf{$+1$} & \textbf{$\pm 14$} & \textbf{Preserva car\'acter (Teorema \#1182)} \\
+\hline
+\end{tabular}}
+\end{center}
+
+\section{Paso 7: Resumen de verificaci\'on cruzada y estabilidad en Lean 4.36.0}
+
+Para culminar la demostraci\'on autocontenida del Teorema \#1182, destacamos tres propiedades t\'ecnicas verificadas simult\'aneamente en Lean 4.36.0 + Mathlib y en SymPy:
+\begin{enumerate}
+\item \textbf{Eliminaci\'on de fracciones y \texttt{field\_simp}:} al sustituir la divisi\'on por $2$ en $\mathbb{F}_{97}$ por la multiplicaci\'on exacta por $7^2 = 49$ ($7^2 \cdot 2 = 98 \equiv 1 \pmod{97}$), la prueba depende exclusivamente de \path{Mathlib.Data.ZMod.Basic} y \path{Mathlib.Tactic.Ring}, sin requerir \texttt{field\_simp} ni \texttt{Classical.choice} en el Teorema \#1182.
+\item \textbf{Biyecci\'on expl\'icita de ra\'ices:} las aplicaciones $x \mapsto 14x$ y $y \mapsto 7y$ son inversas mutuas en $\Z/97\Z$ ($14 \cdot 7 = 98 \equiv 1$), estableciendo constructivamente ambas direcciones de $\mathrm{IsSquare}(2n) \iff \mathrm{IsSquare}(n)$ (Motor 2).
+\item \textbf{Frontera exacta mod $8$:} la Tabla~4 y el Motor 3 confirman que $p \equiv 1 \pmod 8$ es indispensable, pues en $p = 61 \equiv 5 \pmod 8$ el factor $2$ invierte el car\'acter cuadr\'atico.
+\end{enumerate}
+
+El cierre completo de la Secci\'on 8.83, el cierre global de $N_3$ y la resoluci\'on del problema $9/9$ estrictamente positivo para $\omega(E) \ge 4$ permanecen abiertos fuera de este teorema individual.
+
+\end{document}
